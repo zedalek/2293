@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internal Stakeholder Satisfaction Survey</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --panel: #ffffff; --fg: #1f2430; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #4f46e5; --bad: #dc2626; --neutral: #9ca3af; --track: #eef0f4;
+    --tip-bg: #ffffff; --shadow: 0 6px 20px rgba(0,0,0,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117; --panel: #181b24; --fg: #e8eaf0; --muted: #9aa1b1; --line: #2a2f3c;
+      --accent: #818cf8; --bad: #f87171; --neutral: #6b7280; --track: #232733;
+      --tip-bg: #232733; --shadow: 0 6px 20px rgba(0,0,0,.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 56px; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 2rem; margin: 0; }
+  h2 { font-size: 1.1rem; margin: 0; }
+  h3 { font-size: .95rem; margin: 20px 0 8px; }
+  .lede { color: var(--muted); line-height: 1.55; margin: 8px 0 0; max-width: 62rem; }
+  .lede b { color: var(--fg); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .kpi-label { font-size: .8rem; color: var(--muted); }
+  .kpi-value { font-family: Georgia, serif; font-size: 2rem; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: .8rem; color: var(--muted); }
+  .note { font-size: .82rem; color: var(--muted); margin: 4px 0 14px; line-height: 1.45; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+  select { font: inherit; font-size: .9rem; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); max-width: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .8rem; color: var(--muted); margin-bottom: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .chart { position: relative; }
+  .row { display: grid; grid-template-columns: minmax(8rem, 17rem) minmax(0, 1fr) 3.4rem; gap: 10px; align-items: center; padding: 5px 0; }
+  .row-label { font-size: .82rem; line-height: 1.3; }
+  .row-label small { display: block; color: var(--muted); }
+  .bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--track); }
+  .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr) 3.2rem; } .row-label { grid-column: 1 / -1; } }
+  .tip { position: absolute; pointer-events: none; background: var(--tip-bg); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 6px; padding: 6px 8px; font-size: .8rem; white-space: nowrap; z-index: 5; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 14px; align-items: start; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 10rem; }
+  th { color: var(--muted); font-weight: 600; }
+  .heat td { text-align: center; }
+  .heat td:first-child { text-align: left; }
+  .qkey { columns: 2 16rem; font-size: .8rem; color: var(--muted); margin: 14px 0 0; padding-left: 1.6rem; }
+  .sugs { list-style: none; margin: 0; padding: 0; max-height: 34rem; overflow-y: auto; }
+  .sugs li { padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+  .sugs li > span:nth-child(2) { display: block; }
+  .theme { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); margin-bottom: 4px; }
+  .en { display: block; color: var(--muted); font-size: .82rem; font-style: italic; }
+  details { font-size: .82rem; color: var(--muted); }
+  details li { margin: 6px 0; line-height: 1.45; }
+  summary { cursor: pointer; color: var(--fg); }
+  footer { font-size: .78rem; color: var(--muted); text-align: center; }
+  @media print { .sugs { max-height: none; overflow: visible; } select { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Internal Stakeholder Satisfaction Survey</h1>
+    <p class="lede" id="lede">Loading…</p>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="head">
+      <div><h2>How each statement scored</h2><p class="note" style="margin-bottom:0">Share of answers per statement, highest average first. The number on the right is the average score out of 5.</p></div>
+      <select id="dept" aria-label="Department"></select>
+    </div>
+    <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>Disagree (1–2)</span><span><i class="sw" style="background:var(--neutral)"></i>Neutral (3)</span><span><i class="sw" style="background:var(--accent)"></i>Agree (4–5)</span></div>
+    <div class="chart" id="q-chart" role="img" aria-label="Share of answers that disagree, are neutral or agree for each statement"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Average score by department</h2>
+      <p class="note">Mean of all ten statements, out of 5. Departments with only a few responses can swing a lot.</p>
+      <div class="chart" id="dept-chart" role="img" aria-label="Average score out of 5 for each department"></div>
+    </div>
+    <div class="card">
+      <h2>Response rate by department</h2>
+      <p class="note">As recorded in the workbook's Response Rate sheet.</p>
+      <div class="tablewrap"><table><thead><tr><th>Department</th><th>Responses</th><th>Staff</th><th>Rate</th></tr></thead><tbody id="rate-table"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Every department on every statement</h2>
+    <p class="note">Average score out of 5. Darker cells score higher.</p>
+    <div class="tablewrap"><table class="heat"><thead><tr><th>Department</th><th>n</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th><th>Q6</th><th>Q7</th><th>Q8</th><th>Q9</th><th>Q10</th><th>All</th></tr></thead><tbody id="heat"></tbody></table></div>
+    <ol class="qkey" id="qkey"></ol>
+  </section>
+
+  <section class="card">
+    <h2>Safety resources and ease of use of systems</h2>
+    <p class="note">From the workbook's Analysis (Matrix) sheet. Bars show the share of all answers; the number on the right is the share who agree or strongly agree.</p>
+    <div class="legend" id="mx-legend"></div>
+    <div id="matrix"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>What staff suggested</h2>
+      <p class="note">Written suggestions grouped by theme. Replies such as “No comment” or “Nil” are left out.</p>
+      <div class="chart" id="theme-chart" role="img" aria-label="Number of suggestions per theme"></div>
+    </div>
+    <div class="card">
+      <h2>Suggestions in full</h2>
+      <p class="note">Shown without names. Malay replies have an English translation beneath them.</p>
+      <ul class="sugs" id="sugs"></ul>
+    </div>
+  </section>
+
+  <details>
+    <summary>About this data</summary>
+    <ul>
+      <li>Scores come from the Form Responses Original sheet. Agree means a score of 4 or 5, Neutral 3 and Disagree 1 or 2. Blank answers are skipped. Names are not included.</li>
+      <li>The workbook's Score % column divides each total by 90, but the highest possible total is 50 (ten statements × 5). This page uses the average score out of 5 instead.</li>
+      <li>The Response Rate sheet's counts don't match the response sheet for every department, and some department names are spelled differently between sheets. The response rate is shown as the workbook records it.</li>
+      <li>The safety and systems questions are only in the Analysis (Matrix) sheet, so they can't be split by department.</li>
+    </ul>
+  </details>
+  <footer>Internal Stakeholder Satisfaction Survey dashboard</footer>
+</div>
+
+<script src="data/survey-data.js"></script>
+<script>
+(function () {
+  const D = window.SURVEY_DATA;
+  const $ = id => document.getElementById(id);
+  if (!D) { $('lede').textContent = "Couldn't load data/survey-data.js."; return; }
+
+  const QS = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10'];
+  const ALL = 'All departments';
+  const f2 = v => v == null || isNaN(v) ? '—' : v.toFixed(2);
+  const pct = v => v == null || isNaN(v) ? '—' : Math.round(v * 100) + '%';
+  const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  const nums = (rows, q) => rows.map(r => r[q]).filter(v => v !== null && v !== undefined && v !== '').map(Number);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  /* ---------- calculations ---------- */
+  const responses = D.responses;
+  const allVals = responses.flatMap(r => QS.flatMap(q => nums([r], q)));
+  const overall = {
+    responses: responses.length,
+    departments: new Set(responses.map(r => r.department)).size,
+    avg: mean(allVals),
+    agree: allVals.filter(v => v >= 4).length / allVals.length,
+    disagree: allVals.filter(v => v <= 2).length / allVals.length,
+  };
+
+  function statementStats(rows) {
+    return D.questions.map(q => {
+      const v = nums(rows, q.q);
+      return { ...q, n: v.length, avg: mean(v),
+        disagree: v.length ? v.filter(x => x <= 2).length / v.length : 0,
+        neutral: v.length ? v.filter(x => x === 3).length / v.length : 0,
+        agree: v.length ? v.filter(x => x >= 4).length / v.length : 0 };
+    }).filter(s => s.n).sort((a, b) => b.avg - a.avg);
+  }
+
+  const depts = [...new Set(responses.map(r => r.department))];
+  const byDept = depts.map(department => {
+    const rs = responses.filter(r => r.department === department);
+    const row = { department, n: rs.length };
+    const all = [];
+    QS.forEach(q => { const v = nums(rs, q); row[q] = mean(v); all.push(...v); });
+    row.avg = mean(all);
+    return row;
+  }).sort((a, b) => b.avg - a.avg);
+
+  const rateTotal = D.response_rate.reduce((t, r) => ({ responses: t.responses + r.responses, staff: t.staff + r.staff }), { responses: 0, staff: 0 });
+
+  /* ---------- header & KPIs ---------- */
+  const allStats = statementStats(responses);
+  const best = allStats[0], worst = allStats[allStats.length - 1];
+  if (D.title) { $('title').textContent = D.title; document.title = D.title; }
+  const lede = $('lede'); lede.textContent = '';
+  lede.append('Across ', el('b', null, overall.responses), ' responses, staff rated the ten statements ',
+    el('b', null, f2(overall.avg)), ' out of 5 on average, and ', el('b', null, pct(overall.agree)),
+    ' of all answers agreed. They scored highest on ', el('b', null, best.label), ' and lowest on ', el('b', null, worst.label), '.');
+
+  const kpis = [
+    ['Responses', overall.responses, `from ${overall.departments} departments`],
+    ['Average score (1–5)', f2(overall.avg), `${pct(overall.avg / 5)} of the maximum score`],
+    ['Answers that agree (4–5)', pct(overall.agree), `${pct(overall.disagree)} disagree (1–2)`],
+    ['Response rate', pct(rateTotal.responses / rateTotal.staff), `${rateTotal.responses} of ${rateTotal.staff} staff, per the Response Rate sheet`],
+  ];
+  $('kpis').replaceChildren(...kpis.map(([l, v, s]) => {
+    const c = el('div', 'card'); c.append(el('div', 'kpi-label', l), el('div', 'kpi-value', v), el('div', 'kpi-sub', s)); return c;
+  }));
+
+  /* ---------- bar rows with tooltip ---------- */
+  function tipFor(box) {
+    const t = el('div', 'tip'); t.hidden = true; box.appendChild(t);
+    return (evt, text) => {
+      if (!text) { t.hidden = true; return; }
+      t.textContent = text; t.hidden = false;
+      const b = box.getBoundingClientRect(), w = t.offsetWidth;
+      let x = evt.clientX - b.left + 12; if (x + w > b.width) x = Math.max(0, evt.clientX - b.left - w - 12);
+      t.style.left = x + 'px'; t.style.top = (evt.clientY - b.top + 14) + 'px';
+    };
+  }
+  function barRow(o) {
+    const row = el('div', 'row');
+    const lab = el('div', 'row-label', o.label); if (o.sub) lab.appendChild(el('small', null, o.sub));
+    const bar = el('div', 'bar');
+    o.segs.forEach(sg => {
+      if (!(sg.share > 0)) return;
+      const s = el('div', 'seg'); s.style.width = sg.share * 100 + '%'; s.style.background = sg.color;
+      if (sg.print && sg.share >= 0.15) s.textContent = pct(sg.share);
+      const text = o.label + ' · ' + (sg.tip || `${sg.name}: ${pct(sg.share)}`);
+      const show = e => o.show(e, text);
+      s.addEventListener('pointermove', show); s.addEventListener('pointerdown', show);
+      s.addEventListener('pointerleave', e => o.show(e, null));
+      bar.appendChild(s);
+    });
+    row.append(lab, bar, el('div', 'val', o.value));
+    return row;
+  }
+  function drawRows(box, items) {
+    box.replaceChildren();
+    const show = tipFor(box);
+    items.forEach(it => box.insertBefore(barRow({ ...it, show }), box.lastChild));
+  }
+
+  /* ---------- statements chart + department filter ---------- */
+  const sel = $('dept');
+  sel.replaceChildren(new Option(ALL, ALL), ...[...depts].sort().map(d => new Option(d, d)));
+  function drawStatements() {
+    const rows = sel.value === ALL ? responses : responses.filter(r => r.department === sel.value);
+    drawRows($('q-chart'), statementStats(rows).map(s => ({
+      label: `${s.number}. ${s.label}`, sub: `${s.n} answers`, value: f2(s.avg),
+      segs: [
+        { name: 'Disagree (1–2)', share: s.disagree, color: 'var(--bad)' },
+        { name: 'Neutral (3)', share: s.neutral, color: 'var(--neutral)' },
+        { name: 'Agree (4–5)', share: s.agree, color: 'var(--accent)', print: true },
+      ],
+    })));
+  }
+  sel.addEventListener('change', drawStatements);
+  drawStatements();
+
+  /* ---------- departments ---------- */
+  drawRows($('dept-chart'), byDept.map(r => ({
+    label: r.department, sub: `n = ${r.n}`, value: f2(r.avg),
+    segs: [{ name: 'Average', share: r.avg / 5, color: 'var(--accent)', tip: `Average ${f2(r.avg)} of 5 from ${r.n} responses` }],
+  })));
+
+  $('rate-table').replaceChildren(...D.response_rate.map(r => {
+    const tr = el('tr');
+    [r.department, r.responses, r.staff, pct(r.responses / r.staff)].forEach(v => tr.appendChild(el('td', null, v)));
+    return tr;
+  }));
+
+  /* ---------- heatmap ---------- */
+  $('heat').replaceChildren(...byDept.map(r => {
+    const tr = el('tr');
+    tr.append(el('td', null, r.department), el('td', null, r.n));
+    QS.concat('avg').forEach(k => {
+      const v = r[k], td = el('td', null, f2(v));
+      if (v != null) {
+        const t = Math.max(0, Math.min(1, (v - 3) / 2));
+        td.style.background = `color-mix(in srgb, var(--accent) ${Math.round(8 + t * 62)}%, transparent)`;
+      }
+      if (k === 'avg') td.style.fontWeight = '600';
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+  $('qkey').replaceChildren(...D.questions.map(q => { const li = el('li', null, q.label); li.title = q.statement; return li; }));
+
+  /* ---------- safety & systems matrix ---------- */
+  const MX = [
+    ['strongly_disagree', 'Strongly disagree', 'var(--bad)'],
+    ['disagree', 'Disagree', 'color-mix(in srgb, var(--bad) 45%, var(--panel))'],
+    ['slightly_agree', 'Slightly agree', 'var(--neutral)'],
+    ['agree', 'Agree', 'color-mix(in srgb, var(--accent) 55%, var(--panel))'],
+    ['strongly_agree', 'Strongly agree', 'var(--accent)'],
+    ['not_applicable', 'Not applicable', 'var(--track)'],
+  ];
+  $('mx-legend').replaceChildren(...MX.map(([, name, color]) => {
+    const s = el('span'); const sw = el('i', 'sw'); sw.style.background = color; s.append(sw, name); return s;
+  }));
+  const sections = [...new Set(D.matrix.map(r => r.section))];
+  $('matrix').replaceChildren(...sections.flatMap(sec => {
+    const h = el('h3', null, sec === 'Safety resources, equipment & attire' ? 'I am provided with appropriate safety resources, equipment and attire' : sec);
+    const box = el('div', 'chart');
+    drawRows(box, D.matrix.filter(r => r.section === sec).map(r => {
+      const total = MX.reduce((s, [k]) => s + (+r[k] || 0), 0);
+      return {
+        label: r.item, value: pct((r.agree + r.strongly_agree) / total),
+        segs: MX.map(([k, name, color]) => ({ name, share: r[k] / total, color, tip: `${name}: ${r[k]} (${pct(r[k] / total)})` })),
+      };
+    }));
+    return [h, box];
+  }));
+
+  /* ---------- suggestions ---------- */
+  const themes = {};
+  D.suggestions.forEach(s => { themes[s.theme] = (themes[s.theme] || 0) + 1; });
+  const themeRows = Object.entries(themes).sort((a, b) => b[1] - a[1]);
+  const maxT = Math.max(1, ...themeRows.map(t => t[1]));
+  drawRows($('theme-chart'), themeRows.map(([theme, count]) => ({
+    label: theme, value: String(count),
+    segs: [{ name: 'Suggestions', share: count / maxT, color: 'var(--accent)', tip: `${count} suggestions` }],
+  })));
+  $('sugs').replaceChildren(...[...D.suggestions].sort((a, b) => a.theme.localeCompare(b.theme)).map(s => {
+    const li = el('li');
+    li.append(el('span', 'theme', s.theme), el('span', null, s.suggestion));
+    if (s.english) li.appendChild(el('span', 'en', s.english));
+    return li;
+  }));
+})();
+</script>
+</body>
+</html>
